@@ -1,0 +1,18 @@
+Jordan Lee
+Austin, TX
+
+Summary
+Software engineer focused on backend APIs and analytics dashboards.
+
+Skills
+Python, Flask, React, PostgreSQL, Docker, REST API, machine learning
+
+Experience
+3 years experience building internal business tools and reporting systems.
+
+Education
+Master of Science in Data Science
+
+Projects
+Built analytics dashboard and document parser prototype.
+

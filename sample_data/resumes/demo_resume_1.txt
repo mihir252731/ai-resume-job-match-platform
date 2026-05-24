@@ -1,0 +1,23 @@
+Alex Carter
+Chicago, IL
+alex.carter@example.com
+
+Summary
+AI engineer with 4 years experience building resume screening tools, RAG pipelines, dashboards, and vector search applications.
+
+Skills
+Python, FastAPI, React, TypeScript, PostgreSQL, pgvector, Docker, SQLAlchemy, Pydantic, OpenAI, Hugging Face, embeddings, prompt engineering, NLP
+
+Experience
+Built an AI-powered resume screening platform using FastAPI and React to parse resumes and generate job-match scores against job descriptions.
+Implemented skill extraction, keyword matching, embedding similarity, and prompt-based recommendations to identify resume gaps.
+Stored scan history, match results, and vector embeddings in PostgreSQL with pgvector for faster repeated analysis.
+Batched embedding calls and cached results, reducing repeated screening time from 12s to 2.5s.
+
+Education
+Bachelor of Science in Computer Science, University of Illinois
+
+Projects
+RAG candidate intelligence dashboard
+Semantic talent search pipeline
+

@@ -1,0 +1,25 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color: #0f172a;
+  background: #f8fafc;
+}
+
+body {
+  @apply m-0 min-h-screen bg-cloud font-body text-ink;
+}
+
+#root {
+  @apply min-h-screen;
+}
+
+.card {
+  @apply rounded-3xl border border-white/70 bg-white/90 shadow-card backdrop-blur;
+}
+
+.pill {
+  @apply inline-flex items-center rounded-full bg-ink/5 px-3 py-1 text-sm font-medium text-ink;
+}
+

@@ -1,0 +1,4 @@
+Machine Learning Platform Engineer
+
+We need an engineer with Python, FastAPI, PostgreSQL, pgvector, embeddings, OpenAI or Hugging Face, RAG, prompt engineering, Docker, and React dashboard experience.
+The role involves PDF parsing, semantic similarity, recommendation systems, and API development.
