@@ -88,6 +88,11 @@ def test_talent_intelligence_endpoints():
     evaluation_response.raise_for_status()
     assert isinstance(evaluation_response.json(), list)
 
+    benchmark_response = httpx.get(f"{BASE_URL}/api/talent-intelligence/benchmarks", timeout=20.0)
+    benchmark_response.raise_for_status()
+    benchmark = benchmark_response.json()
+    assert benchmark["resume_count"] > 0
+
     jobs_response = httpx.get(f"{BASE_URL}/api/job-descriptions", timeout=20.0)
     jobs_response.raise_for_status()
     first_job_id = jobs_response.json()[0]["id"]

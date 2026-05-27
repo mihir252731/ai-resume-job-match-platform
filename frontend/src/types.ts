@@ -100,6 +100,7 @@ export interface TalentIntelligenceSummary {
     f1_score: number;
     improvement_pct: number;
   };
+  benchmark_report: BenchmarkReport;
 }
 
 export interface EvaluationMetric {
@@ -126,4 +127,17 @@ export interface CandidateRankingResponse {
     missing_skills: string[];
     summary: string;
   }[];
+}
+
+export interface BenchmarkReport {
+  dataset_name: string;
+  resume_count: number;
+  average_latency_ms: number;
+  p95_latency_ms: number;
+  baseline_latency_ms: number;
+  latency_improvement_pct: number;
+  average_match_score: number;
+  average_keyword_score: number;
+  average_skill_match_score: number;
+  benchmark_notes: string;
 }

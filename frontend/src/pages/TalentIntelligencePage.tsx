@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { api } from "../lib/api";
-import type { CandidateRankingResponse, EvaluationMetric, JobItem, TalentIntelligenceSummary } from "../types";
+import type { BenchmarkReport, CandidateRankingResponse, EvaluationMetric, JobItem, TalentIntelligenceSummary } from "../types";
 
 export function TalentIntelligencePage() {
   const [summary, setSummary] = useState<TalentIntelligenceSummary | null>(null);
@@ -8,15 +8,18 @@ export function TalentIntelligencePage() {
   const [jobs, setJobs] = useState<JobItem[]>([]);
   const [selectedJobId, setSelectedJobId] = useState<number | null>(null);
   const [ranking, setRanking] = useState<CandidateRankingResponse | null>(null);
+  const [benchmark, setBenchmark] = useState<BenchmarkReport | null>(null);
 
   useEffect(() => {
     void Promise.all([
       api.get<TalentIntelligenceSummary>("/api/talent-intelligence/summary"),
       api.get<EvaluationMetric[]>("/api/talent-intelligence/evaluation"),
+      api.get<BenchmarkReport>("/api/talent-intelligence/benchmarks"),
       api.get<JobItem[]>("/api/job-descriptions"),
-    ]).then(([summaryResponse, metricsResponse, jobsResponse]) => {
+    ]).then(([summaryResponse, metricsResponse, benchmarkResponse, jobsResponse]) => {
       setSummary(summaryResponse.data);
       setMetrics(metricsResponse.data);
+      setBenchmark(benchmarkResponse.data);
       setJobs(jobsResponse.data);
       if (jobsResponse.data.length) {
         setSelectedJobId(jobsResponse.data[0].id);
@@ -40,7 +43,7 @@ export function TalentIntelligencePage() {
         <h1 className="mt-4 font-display text-4xl font-extrabold">AI-Powered Talent Intelligence & Resume Screening Platform</h1>
         <p className="mt-3 max-w-3xl text-ink/65">
           This upgraded experience adds LangChain-style orchestration, Pinecone-ready hybrid RAG retrieval, Redis-aware caching,
-          fine-tuned skill evaluation metrics, agentic ranking, and AI observability on top of the original screening workflow.
+          reproducible synthetic benchmark reporting, skill evaluation metrics, agentic ranking, and AI observability on top of the original screening workflow.
         </p>
       </section>
 
@@ -80,6 +83,44 @@ export function TalentIntelligencePage() {
           </p>
           <p className="mt-2 text-sm text-ink/65">
             F1: <span className="font-semibold text-ink">{summary?.latest_evaluation_metric.f1_score ?? 0}</span>
+          </p>
+        </div>
+      </section>
+
+      <section className="grid gap-6 lg:grid-cols-2">
+        <div className="card p-6">
+          <h2 className="font-display text-2xl font-bold">Local Benchmark Report</h2>
+          <p className="mt-3 text-sm text-ink/65">
+            Dataset: <span className="font-semibold text-ink">{benchmark?.dataset_name ?? "Not generated yet"}</span>
+          </p>
+          <p className="mt-2 text-sm text-ink/65">
+            Synthetic resumes: <span className="font-semibold text-ink">{benchmark?.resume_count ?? 0}</span>
+          </p>
+          <p className="mt-2 text-sm text-ink/65">
+            Avg latency / P95:{" "}
+            <span className="font-semibold text-ink">
+              {benchmark ? `${benchmark.average_latency_ms} ms / ${benchmark.p95_latency_ms} ms` : "0 ms / 0 ms"}
+            </span>
+          </p>
+          <p className="mt-2 text-sm text-ink/65">
+            Improvement vs baseline: <span className="font-semibold text-ink">{benchmark?.latency_improvement_pct ?? 0}%</span>
+          </p>
+          <p className="mt-4 text-sm leading-7 text-ink/60">{benchmark?.benchmark_notes}</p>
+        </div>
+
+        <div className="card p-6">
+          <h2 className="font-display text-2xl font-bold">Scoring Quality Snapshot</h2>
+          <p className="mt-3 text-sm text-ink/65">
+            Avg match score: <span className="font-semibold text-ink">{benchmark?.average_match_score ?? 0}</span>
+          </p>
+          <p className="mt-2 text-sm text-ink/65">
+            Avg keyword score: <span className="font-semibold text-ink">{benchmark?.average_keyword_score ?? 0}</span>
+          </p>
+          <p className="mt-2 text-sm text-ink/65">
+            Avg skill match score: <span className="font-semibold text-ink">{benchmark?.average_skill_match_score ?? 0}</span>
+          </p>
+          <p className="mt-4 text-sm leading-7 text-ink/60">
+            These metrics come from a deterministic local benchmark harness, which keeps the project fully verifiable even without external model credentials.
           </p>
         </div>
       </section>

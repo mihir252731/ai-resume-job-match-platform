@@ -1,49 +1,38 @@
 # AI-Powered Talent Intelligence & Resume Screening Platform
 
-An end-to-end talent intelligence platform that keeps the original resume screening workflow intact while expanding it with candidate ranking, LangChain-style orchestration, AI observability, hybrid RAG retrieval, and evaluation tracking.
+An end-to-end talent intelligence platform that compares resumes against job descriptions, ranks candidates, surfaces skill gaps, and now includes reproducible local benchmarking and evaluation workflows so the project is fully demonstrable without external credentials.
 
 ## Tech Stack
 
 - Backend: Python, FastAPI, SQLAlchemy, PostgreSQL, pgvector, Pydantic, PyMuPDF, pdfplumber
 - AI/ML: OpenAI API, Hugging Face, LangChain, embeddings, structured parsing, few-shot prompting
-- Retrieval & Caching: Pinecone-ready hybrid vector search, pgvector, Redis-ready caching
+- Retrieval & Caching: pgvector, Pinecone-ready integration hooks, Redis-ready cache hooks
 - Frontend: React, TypeScript, Tailwind CSS, Axios
 - Infra: Docker, Docker Compose, Playwright
 
-## What Stayed Intact
+## What Is Fully Implemented
 
-- Resume upload still supports PDF and text files
-- Job description input and the original `/api/analyze` flow still work
-- Existing dashboard, results, history, and semantic resume search still work
-- The app still runs without hosted AI keys by falling back to deterministic local logic
-
-## What Was Added
-
-- Multi-stage LangChain-style pipeline orchestration with structured parsing metadata
-- Explainable talent-intelligence pipeline payload attached to each analysis result
-- Pinecone-ready hybrid RAG flow layered on top of pgvector filtering
-- Redis-ready cache status and observability surfacing
-- Agentic candidate ranking endpoint and UI
-- Skill extraction evaluation tracking with precision, recall, and F1 metrics
-- AI observability tracking for token usage, latency, and hallucination-rate estimates
-- Pydantic structured parsing and few-shot guardrail metadata for format consistency
-
-## Core Features
-
-- Resume upload
-- Job description input
-- PDF/text parsing
-- Skill extraction
-- Keyword matching
-- Resume-job similarity score
-- Missing skills detection
+- Resume upload for PDF and text files
+- Job description creation
+- Hybrid match scoring
+- Missing skill detection
 - Improvement suggestions
-- Embedding-based search
-- Dashboard result view
-- History of previous scans
-- Candidate ranking for a selected job description
-- Talent intelligence observability view
-- Evaluation metrics for the recruitment skill extractor
+- Semantic resume search
+- Candidate ranking
+- Talent intelligence summary page
+- AI observability metrics
+- Evaluation metrics endpoint
+- Reproducible synthetic benchmark report endpoint
+- Local runtime verification scripts and frontend smoke tests
+
+## What Is Optional / Integration-Ready
+
+- OpenAI provider execution
+- Hugging Face hosted provider execution
+- Pinecone live vector index
+- Redis live cache
+
+These integrations are wired as optional configuration points, but the project remains fully runnable and verifiable with local fallbacks.
 
 ## Architecture
 
@@ -63,9 +52,10 @@ backend (FastAPI)
   |- ranking
   |- observability
   |- evaluation
+  |- benchmarking
         |
         v
-postgres + pgvector + pinecone-ready retrieval + redis-ready cache
+postgres + pgvector + local benchmark/eval reports
 ```
 
 ## Match Score Breakdown
@@ -75,20 +65,21 @@ postgres + pgvector + pinecone-ready retrieval + redis-ready cache
 - Keyword Match: 20%
 - Education/Project Match: 15%
 
-## Talent Intelligence Additions
+## Talent Intelligence Layer
 
-- LangChain orchestration metadata with structured parsing, retrieval, and agent stage timings
-- Pinecone-ready hybrid retrieval source surfacing alongside pgvector filtering
-- Redis-ready cache mode reporting
-- Agentic skill-gap detection, candidate ranking, and improvement guidance
-- AI observability for token usage, latency, and hallucination-rate estimation
-- Fine-tuned recruitment model metric tracking with precision, recall, and F1
+- LangChain-style orchestration metadata returned with analysis results
+- Structured parsing metadata with Pydantic guardrails
+- Agentic skill-gap and ranking outputs
+- AI observability metrics for token usage, latency, and hallucination-rate estimates
+- Candidate ranking snapshots
+- Synthetic benchmark report with dataset size, latency, and scoring quality
 
 ## Project Structure
 
 ```text
 backend/
   app/
+  scripts/
   tests/
 frontend/
   src/
@@ -99,7 +90,7 @@ docker-compose.yml
 
 ## Environment Variables
 
-Create a `.env` file in the project root if you want hosted AI providers and optional integrations:
+Optional `.env` variables:
 
 ```env
 OPENAI_API_KEY=
@@ -151,7 +142,7 @@ npm run dev
 
 ## API Overview
 
-Existing APIs:
+Core APIs:
 
 - `POST /api/resume/upload`
 - `POST /api/job-description`
@@ -161,12 +152,24 @@ Existing APIs:
 - `GET /api/dashboard/summary`
 - `POST /api/search/resumes`
 
-New APIs:
+Talent intelligence APIs:
 
 - `GET /api/talent-intelligence/summary`
 - `GET /api/talent-intelligence/observability`
 - `GET /api/talent-intelligence/evaluation`
+- `GET /api/talent-intelligence/benchmarks`
 - `POST /api/talent-intelligence/rank-candidates`
+
+## Benchmarking
+
+Generate a local synthetic benchmark report:
+
+```bash
+cd backend
+python scripts/generate_benchmark_report.py
+```
+
+The report is also created on demand by `GET /api/talent-intelligence/benchmarks`.
 
 ## Verification
 
@@ -175,6 +178,8 @@ New APIs:
 ```bash
 docker compose exec -T backend sh -lc "LIVE_API_BASE_URL=http://localhost:8000 python -m pytest /app/tests/test_live_api.py -q"
 ```
+
+If Docker is unavailable, a local venv runtime can also be used.
 
 ### Frontend E2E Smoke Tests
 
@@ -193,6 +198,5 @@ The repo includes fake resumes and synthetic job descriptions under [sample_data
 ## Notes
 
 - No real private resumes are included.
-- Existing functionality was preserved while the new talent intelligence layer was added.
-- External providers are optional; local fallbacks keep the project runnable.
-- Pinecone and Redis are represented as optional integration points so the platform can be demonstrated without requiring extra hosted infrastructure.
+- The project is intentionally truthful about what is fully local and what is only integration-ready.
+- The benchmark report is local and synthetic, so latency/quality numbers are reproducible and defensible within this repo.

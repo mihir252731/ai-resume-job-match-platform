@@ -93,3 +93,16 @@ class EvaluationMetricResponse(BaseModel):
     improvement_pct: float
     notes: str
     created_at: datetime
+
+
+class BenchmarkReportResponse(BaseModel):
+    dataset_name: str
+    resume_count: int
+    average_latency_ms: float
+    p95_latency_ms: float
+    baseline_latency_ms: float
+    latency_improvement_pct: float
+    average_match_score: float
+    average_keyword_score: float
+    average_skill_match_score: float
+    benchmark_notes: str

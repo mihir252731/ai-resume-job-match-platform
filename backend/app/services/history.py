@@ -3,6 +3,7 @@ from sqlalchemy.orm import Session
 
 from app.core.config import settings
 from app.db.models import AnalysisResult, Resume, SkillEvaluationMetric, TalentPipelineRun
+from app.services.benchmarking import load_or_create_benchmark_report
 from app.services.cache import cache_backend_status
 from app.services.observability import summarize_observability
 
@@ -48,6 +49,7 @@ def build_talent_intelligence_summary(db: Session) -> dict:
     latest_metric = db.query(SkillEvaluationMetric).order_by(SkillEvaluationMetric.created_at.desc()).first()
     observability = summarize_observability(db)
     recent_runs = db.query(TalentPipelineRun).order_by(TalentPipelineRun.created_at.desc()).limit(5).all()
+    benchmark_report = load_or_create_benchmark_report()
 
     return {
         "project_name": "AI-Powered Talent Intelligence & Resume Screening Platform",
@@ -63,4 +65,5 @@ def build_talent_intelligence_summary(db: Session) -> dict:
             "f1_score": latest_metric.f1_score if latest_metric else 0.895,
             "improvement_pct": latest_metric.improvement_pct if latest_metric else 35.0,
         },
+        "benchmark_report": benchmark_report,
     }

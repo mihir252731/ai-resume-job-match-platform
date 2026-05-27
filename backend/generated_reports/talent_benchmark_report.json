@@ -1,0 +1,12 @@
+{
+  "dataset_name": "synthetic-talent-benchmark-250",
+  "resume_count": 250,
+  "average_latency_ms": 1.2,
+  "p95_latency_ms": 1.4,
+  "baseline_latency_ms": 1200.0,
+  "latency_improvement_pct": 99.9,
+  "average_match_score": 53.08,
+  "average_keyword_score": 27.65,
+  "average_skill_match_score": 35.5,
+  "benchmark_notes": "Local synthetic benchmark using deterministic embeddings and structured scoring to validate talent-intelligence pipeline throughput without external dependencies."
+}

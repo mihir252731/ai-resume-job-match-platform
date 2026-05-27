@@ -7,6 +7,7 @@ from app.db.models import AnalysisResult, JobDescription, Resume, TalentPipeline
 from app.db.session import get_db
 from app.schemas.resume import (
     AnalysisResponse,
+    BenchmarkReportResponse,
     CandidateRankingRequest,
     DashboardSummary,
     EvaluationMetricResponse,
@@ -17,6 +18,7 @@ from app.schemas.resume import (
     ResumeUploadResponse,
 )
 from app.services.embeddings import get_or_create_embedding
+from app.services.benchmarking import load_or_create_benchmark_report
 from app.services.evaluation import list_evaluation_metrics
 from app.services.history import build_dashboard_summary, build_talent_intelligence_summary
 from app.services.matcher import analyze_match
@@ -259,6 +261,11 @@ def get_observability_summary(db: Session = Depends(get_db)):
 @router.get("/talent-intelligence/evaluation", response_model=list[EvaluationMetricResponse])
 def get_evaluation_metrics(db: Session = Depends(get_db)):
     return list_evaluation_metrics(db)
+
+
+@router.get("/talent-intelligence/benchmarks", response_model=BenchmarkReportResponse)
+def get_benchmark_report():
+    return load_or_create_benchmark_report()
 
 
 @router.post("/talent-intelligence/rank-candidates")

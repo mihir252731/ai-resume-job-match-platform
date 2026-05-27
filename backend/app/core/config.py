@@ -34,6 +34,8 @@ class Settings(BaseSettings):
     redis_url: str | None = None
     langchain_enabled: bool = True
     observability_target_latency_ms: float = 2500.0
+    synthetic_benchmark_resume_count: int = 250
+    benchmark_report_dir: Path = Path("generated_reports")
 
 
 @lru_cache
