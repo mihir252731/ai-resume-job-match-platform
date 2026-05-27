@@ -84,7 +84,57 @@ export function ResultPage() {
           </div>
         </div>
       </section>
+
+      {result.talent_pipeline && (
+        <section className="grid gap-6 lg:grid-cols-2">
+          <div className="card p-8">
+            <h2 className="font-display text-2xl font-bold">Talent Intelligence Pipeline</h2>
+            <p className="mt-3 text-sm text-ink/65">
+              Orchestration mode: <span className="font-semibold text-ink">{result.talent_pipeline.orchestration_mode}</span>
+            </p>
+            <p className="mt-2 text-sm text-ink/65">
+              Parsing strategy: <span className="font-semibold text-ink">{result.talent_pipeline.parsed_resume_payload.parsing_strategy}</span>
+            </p>
+            <p className="mt-2 text-sm text-ink/65">
+              Consistency score: <span className="font-semibold text-ink">{result.talent_pipeline.parsed_resume_payload.consistency_score}</span>
+            </p>
+            <div className="mt-5 flex flex-wrap gap-2">
+              {result.talent_pipeline.retrieval_sources.map((source) => (
+                <span key={source} className="rounded-full bg-amber/10 px-3 py-1 text-sm font-semibold text-amber">
+                  {source}
+                </span>
+              ))}
+            </div>
+            <div className="mt-6 space-y-3">
+              {Object.entries(result.talent_pipeline.stage_timings).map(([stage, timing]) => (
+                <div key={stage} className="flex items-center justify-between rounded-2xl bg-ink/5 px-4 py-3 text-sm">
+                  <span className="font-semibold text-ink">{stage}</span>
+                  <span className="text-ink/70">{timing} ms</span>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div className="card p-8">
+            <h2 className="font-display text-2xl font-bold">AI Observability</h2>
+            <p className="mt-3 text-sm text-ink/65">
+              Token usage: <span className="font-semibold text-ink">{result.talent_pipeline.observability_metrics.token_usage}</span>
+            </p>
+            <p className="mt-2 text-sm text-ink/65">
+              Latency: <span className="font-semibold text-ink">{result.talent_pipeline.observability_metrics.latency_ms} ms</span>
+            </p>
+            <p className="mt-2 text-sm text-ink/65">
+              Hallucination rate:{" "}
+              <span className="font-semibold text-ink">
+                {(result.talent_pipeline.observability_metrics.hallucination_rate * 100).toFixed(1)}%
+              </span>
+            </p>
+            <p className="mt-2 text-sm text-ink/65">
+              Cache mode: <span className="font-semibold text-ink">{result.talent_pipeline.observability_metrics.cache_mode ?? "in-memory"}</span>
+            </p>
+          </div>
+        </section>
+      )}
     </div>
   );
 }
-

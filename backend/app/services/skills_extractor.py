@@ -19,6 +19,12 @@ SKILL_PATTERNS: dict[str, list[str]] = {
     "embeddings": [r"\bembeddings\b", r"\bvector embeddings\b"],
     "machine learning": [r"\bmachine learning\b", r"\bml\b"],
     "nlp": [r"\bnlp\b", r"\bnatural language processing\b"],
+    "langchain": [r"\blangchain\b"],
+    "pinecone": [r"\bpinecone\b"],
+    "redis": [r"\bredis\b"],
+    "transformers": [r"\btransformers\b", r"\btransformer\b"],
+    "agentic workflows": [r"\bagentic\b", r"\bagents?\b"],
+    "observability": [r"\bobservability\b", r"\btoken usage\b", r"\bhallucination\b"],
     "tailwind css": [r"\btailwind\b", r"\btailwind css\b"],
     "axios": [r"\baxios\b"],
     "rest api": [r"\brest api\b", r"\bapi design\b"],
@@ -80,4 +86,3 @@ def extract_project_summary(text: str) -> str:
     lines = text.splitlines()
     relevant = [line for line in lines if any(word in line.lower() for word in ["project", "platform", "dashboard", "pipeline", "system"])]
     return " | ".join(relevant[:3])
-

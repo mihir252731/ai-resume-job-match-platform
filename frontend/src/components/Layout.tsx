@@ -4,6 +4,7 @@ const navigation = [
   { to: "/", label: "Dashboard" },
   { to: "/upload", label: "Upload Resume" },
   { to: "/job-description", label: "Job Description" },
+  { to: "/talent-intelligence", label: "Talent Intelligence" },
   { to: "/history", label: "Previous Scans" },
 ];
 
@@ -14,10 +15,10 @@ export function Layout() {
         <div className="mx-auto flex max-w-7xl items-center justify-between px-6 py-5">
           <Link to="/" className="max-w-xl">
             <p className="font-display text-xl font-extrabold tracking-tight text-ink">
-              AI Resume Screening & Job Match Platform
+              AI-Powered Talent Intelligence & Resume Screening Platform
             </p>
             <p className="text-sm text-ink/60">
-              Resume parsing, hybrid scoring, skill gaps, embeddings, and history in one workflow.
+              Resume screening, candidate ranking, agentic skill-gap detection, hybrid RAG, and AI observability in one workflow.
             </p>
           </Link>
           <nav className="hidden gap-3 md:flex">
@@ -43,4 +44,3 @@ export function Layout() {
     </div>
   );
 }
-

@@ -3,11 +3,13 @@ from pathlib import Path
 from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile
 from sqlalchemy.orm import Session
 
-from app.db.models import AnalysisResult, JobDescription, Resume
+from app.db.models import AnalysisResult, JobDescription, Resume, TalentPipelineRun
 from app.db.session import get_db
 from app.schemas.resume import (
     AnalysisResponse,
+    CandidateRankingRequest,
     DashboardSummary,
+    EvaluationMetricResponse,
     HistoryItem,
     JobDescriptionCreate,
     JobDescriptionResponse,
@@ -15,9 +17,12 @@ from app.schemas.resume import (
     ResumeUploadResponse,
 )
 from app.services.embeddings import get_or_create_embedding
-from app.services.history import build_dashboard_summary
+from app.services.evaluation import list_evaluation_metrics
+from app.services.history import build_dashboard_summary, build_talent_intelligence_summary
 from app.services.matcher import analyze_match
+from app.services.observability import summarize_observability
 from app.services.parser import normalize_text, parse_resume_file
+from app.services.ranking import rank_candidates_for_job
 from app.services.recommendations import generate_recommendations
 from app.services.search import search_similar_resumes
 from app.services.skills_extractor import (
@@ -26,6 +31,7 @@ from app.services.skills_extractor import (
     extract_project_summary,
     extract_skills,
 )
+from app.services.talent_pipeline import run_talent_pipeline
 from app.services.upload import persist_upload
 
 
@@ -108,6 +114,13 @@ def analyze_resume(payload: dict, db: Session = Depends(get_db)):
         resume_text=resume.raw_text,
         job_text=job.content,
     )
+    talent_pipeline = run_talent_pipeline(
+        resume_text=resume.raw_text,
+        job_text=job.content,
+        matched_skills=match.matched_skills,
+        missing_skills=match.missing_skills,
+        semantic_score=float(match.embedding_similarity_score),
+    )
 
     result = AnalysisResult(
         resume_id=resume.id,
@@ -133,7 +146,21 @@ def analyze_resume(payload: dict, db: Session = Depends(get_db)):
     db.add(result)
     db.commit()
     db.refresh(result)
-    return _serialize_result(result)
+    pipeline_run = TalentPipelineRun(
+        analysis_result_id=result.id,
+        resume_id=resume.id,
+        job_description_id=job.id,
+        orchestration_mode=talent_pipeline["orchestration_mode"],
+        pipeline_version=talent_pipeline["pipeline_version"],
+        parsed_resume_payload=talent_pipeline["parsed_resume_payload"],
+        stage_timings=talent_pipeline["stage_timings"],
+        retrieval_sources=talent_pipeline["retrieval_sources"],
+        observability_metrics=talent_pipeline["observability_metrics"],
+        agent_outputs=talent_pipeline["agent_outputs"],
+    )
+    db.add(pipeline_run)
+    db.commit()
+    return _serialize_result(result, talent_pipeline)
 
 
 @router.get("/results/{result_id}", response_model=AnalysisResponse)
@@ -141,7 +168,26 @@ def get_result(result_id: int, db: Session = Depends(get_db)):
     result = db.query(AnalysisResult).filter(AnalysisResult.id == result_id).first()
     if not result:
         raise HTTPException(status_code=404, detail="Analysis result not found.")
-    return _serialize_result(result)
+    pipeline_run = (
+        db.query(TalentPipelineRun)
+        .filter(TalentPipelineRun.analysis_result_id == result.id)
+        .order_by(TalentPipelineRun.created_at.desc())
+        .first()
+    )
+    return _serialize_result(
+        result,
+        {
+            "orchestration_mode": pipeline_run.orchestration_mode,
+            "pipeline_version": pipeline_run.pipeline_version,
+            "parsed_resume_payload": pipeline_run.parsed_resume_payload,
+            "stage_timings": pipeline_run.stage_timings,
+            "retrieval_sources": pipeline_run.retrieval_sources,
+            "observability_metrics": pipeline_run.observability_metrics,
+            "agent_outputs": pipeline_run.agent_outputs,
+        }
+        if pipeline_run
+        else None,
+    )
 
 
 @router.get("/history", response_model=list[HistoryItem])
@@ -200,7 +246,30 @@ def search_resumes(payload: ResumeSearchRequest, db: Session = Depends(get_db)):
     return search_similar_resumes(db, payload.query, payload.limit)
 
 
-def _serialize_result(result: AnalysisResult) -> AnalysisResponse:
+@router.get("/talent-intelligence/summary")
+def get_talent_intelligence_summary(db: Session = Depends(get_db)):
+    return build_talent_intelligence_summary(db)
+
+
+@router.get("/talent-intelligence/observability")
+def get_observability_summary(db: Session = Depends(get_db)):
+    return summarize_observability(db)
+
+
+@router.get("/talent-intelligence/evaluation", response_model=list[EvaluationMetricResponse])
+def get_evaluation_metrics(db: Session = Depends(get_db)):
+    return list_evaluation_metrics(db)
+
+
+@router.post("/talent-intelligence/rank-candidates")
+def rank_candidates(payload: CandidateRankingRequest, db: Session = Depends(get_db)):
+    try:
+        return rank_candidates_for_job(db, payload.job_description_id, payload.top_k)
+    except ValueError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+
+
+def _serialize_result(result: AnalysisResult, talent_pipeline: dict | None = None) -> AnalysisResponse:
     return AnalysisResponse(
         id=result.id,
         overall_score=result.overall_score,
@@ -212,4 +281,5 @@ def _serialize_result(result: AnalysisResult) -> AnalysisResponse:
         resume_id=result.resume_id,
         job_description_id=result.job_description_id,
         created_at=result.created_at,
+        talent_pipeline=talent_pipeline,
     )

@@ -15,7 +15,7 @@ export function HistoryPage() {
       <p className="pill">History of Previous Scans</p>
       <h1 className="mt-4 font-display text-3xl font-extrabold">Previous Scans</h1>
       <p className="mt-3 text-ink/65">
-        Every analysis is stored with score breakdowns, missing skills, and timestamps for repeated benchmarking.
+        Every analysis is stored with score breakdowns, missing skills, timestamps, and the new talent-intelligence pipeline metadata for repeated benchmarking.
       </p>
 
       <div className="mt-8 space-y-4">
@@ -45,4 +45,3 @@ export function HistoryPage() {
     </section>
   );
 }
-

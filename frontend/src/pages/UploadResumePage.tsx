@@ -57,7 +57,7 @@ export function UploadResumePage() {
         <p className="pill">Step 1</p>
         <h1 className="mt-4 font-display text-3xl font-extrabold">Upload Resume</h1>
         <p className="mt-3 max-w-2xl text-ink/65">
-          Upload a PDF or text resume. The backend extracts text, detects skills, estimates experience, and stores the scan history.
+          Upload a PDF or text resume. The backend now runs structured parsing, agentic reasoning hooks, skill extraction, experience estimation, and talent-intelligence observability tracking while preserving the original flow.
         </p>
 
         <div className="mt-8 rounded-3xl border border-dashed border-ink/20 bg-ink/5 p-8">
@@ -85,7 +85,7 @@ export function UploadResumePage() {
         <p className="pill">Step 2</p>
         <h2 className="mt-4 font-display text-3xl font-extrabold">Run Analysis</h2>
         <p className="mt-3 text-ink/65">
-          Choose a job description, then run the hybrid scoring pipeline with keyword overlap, experience, education/project relevance, and embedding similarity.
+          Choose a job description, then run the hybrid scoring pipeline with keyword overlap, experience, education/project relevance, embedding similarity, and LangChain-style orchestration metadata.
         </p>
 
         <label className="mt-8 block text-sm font-semibold text-ink">Job Description</label>
@@ -111,11 +111,10 @@ export function UploadResumePage() {
         <div className="mt-8 rounded-3xl bg-amber/10 p-5">
           <p className="font-semibold text-amber">Demo-friendly flow</p>
           <p className="mt-2 text-sm leading-7 text-ink/70">
-            The app works without external API keys by using local deterministic embeddings and rule-based recommendations, while still supporting OpenAI and Hugging Face in production.
+            The app still works without hosted keys by using local deterministic embeddings and rule-based intelligence, while optionally supporting OpenAI, Hugging Face, LangChain, Pinecone, and Redis in production.
           </p>
         </div>
       </section>
     </div>
   );
 }
-

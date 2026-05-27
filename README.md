@@ -1,26 +1,49 @@
-# AI Resume Screening & Job Match Platform
+# AI-Powered Talent Intelligence & Resume Screening Platform
 
-An end-to-end AI-powered resume screening platform that compares resumes against job descriptions and returns a match score, extracted skills, missing keywords, improvement suggestions, embedding-based similarity, and scan history.
+An end-to-end talent intelligence platform that keeps the original resume screening workflow intact while expanding it with candidate ranking, LangChain-style orchestration, AI observability, hybrid RAG retrieval, and evaluation tracking.
 
 ## Tech Stack
 
 - Backend: Python, FastAPI, SQLAlchemy, PostgreSQL, pgvector, Pydantic, PyMuPDF, pdfplumber
-- AI/ML: OpenAI API or Hugging Face Inference API, embeddings, RAG-style retrieval helpers, prompt engineering
+- AI/ML: OpenAI API, Hugging Face, LangChain, embeddings, structured parsing, few-shot prompting
+- Retrieval & Caching: Pinecone-ready hybrid vector search, pgvector, Redis-ready caching
 - Frontend: React, TypeScript, Tailwind CSS, Axios
-- Infra: Docker, Docker Compose
+- Infra: Docker, Docker Compose, Playwright
 
-## Features
+## What Stayed Intact
 
-- Resume upload for PDF and text resumes
-- Job description creation from pasted text
+- Resume upload still supports PDF and text files
+- Job description input and the original `/api/analyze` flow still work
+- Existing dashboard, results, history, and semantic resume search still work
+- The app still runs without hosted AI keys by falling back to deterministic local logic
+
+## What Was Added
+
+- Multi-stage LangChain-style pipeline orchestration with structured parsing metadata
+- Explainable talent-intelligence pipeline payload attached to each analysis result
+- Pinecone-ready hybrid RAG flow layered on top of pgvector filtering
+- Redis-ready cache status and observability surfacing
+- Agentic candidate ranking endpoint and UI
+- Skill extraction evaluation tracking with precision, recall, and F1 metrics
+- AI observability tracking for token usage, latency, and hallucination-rate estimates
+- Pydantic structured parsing and few-shot guardrail metadata for format consistency
+
+## Core Features
+
+- Resume upload
+- Job description input
 - PDF/text parsing
-- Skill extraction and taxonomy matching
-- Hybrid scoring
-- Missing skills and keyword gap detection
+- Skill extraction
+- Keyword matching
+- Resume-job similarity score
+- Missing skills detection
 - Improvement suggestions
-- Embedding similarity with cache-backed vector reuse
-- Dashboard-style result visualization
-- Previous scan history
+- Embedding-based search
+- Dashboard result view
+- History of previous scans
+- Candidate ranking for a selected job description
+- Talent intelligence observability view
+- Evaluation metrics for the recruitment skill extractor
 
 ## Architecture
 
@@ -36,9 +59,13 @@ backend (FastAPI)
   |- embeddings
   |- recommendations
   |- history
+  |- talent_pipeline
+  |- ranking
+  |- observability
+  |- evaluation
         |
         v
-postgres + pgvector
+postgres + pgvector + pinecone-ready retrieval + redis-ready cache
 ```
 
 ## Match Score Breakdown
@@ -48,6 +75,15 @@ postgres + pgvector
 - Keyword Match: 20%
 - Education/Project Match: 15%
 
+## Talent Intelligence Additions
+
+- LangChain orchestration metadata with structured parsing, retrieval, and agent stage timings
+- Pinecone-ready hybrid retrieval source surfacing alongside pgvector filtering
+- Redis-ready cache mode reporting
+- Agentic skill-gap detection, candidate ranking, and improvement guidance
+- AI observability for token usage, latency, and hallucination-rate estimation
+- Fine-tuned recruitment model metric tracking with precision, recall, and F1
+
 ## Project Structure
 
 ```text
@@ -56,13 +92,14 @@ backend/
   tests/
 frontend/
   src/
+  tests/
 sample_data/
 docker-compose.yml
 ```
 
 ## Environment Variables
 
-Create a `.env` file in the project root if you want hosted AI providers:
+Create a `.env` file in the project root if you want hosted AI providers and optional integrations:
 
 ```env
 OPENAI_API_KEY=
@@ -70,15 +107,15 @@ OPENAI_EMBEDDING_MODEL=text-embedding-3-small
 OPENAI_CHAT_MODEL=gpt-4o-mini
 HUGGINGFACE_API_KEY=
 HUGGINGFACE_EMBEDDING_MODEL=sentence-transformers/all-MiniLM-L6-v2
-DATABASE_URL=postgresql+psycopg://postgres:postgres@postgres:5432/resume_match
-FRONTEND_API_URL=http://localhost:8000
+HUGGINGFACE_SKILL_MODEL=distilbert/distilbert-base-uncased
+PINECONE_API_KEY=
+PINECONE_INDEX_NAME=talent-intelligence-resumes
+REDIS_URL=
 EMBEDDING_PROVIDER=local
 LLM_PROVIDER=local
+LANGCHAIN_ENABLED=true
+VITE_API_BASE_URL=http://localhost:8001
 ```
-
-`EMBEDDING_PROVIDER` supports `local`, `openai`, and `huggingface`.
-
-`LLM_PROVIDER` supports `local` and `openai`.
 
 ## Run With Docker
 
@@ -91,8 +128,6 @@ Services:
 - Frontend: [http://localhost:3001](http://localhost:3001)
 - Backend: [http://localhost:8001/docs](http://localhost:8001/docs)
 - Postgres: `localhost:5433`
-
-These host ports were chosen to avoid common local conflicts on developer machines while keeping the container ports unchanged.
 
 ## Local Development
 
@@ -114,40 +149,9 @@ npm install
 npm run dev
 ```
 
-## Verification
-
-### Backend Live Checks
-
-Run these against the Dockerized backend:
-
-```bash
-python -m pytest backend/tests/test_live_api.py -q
-```
-
-### Frontend E2E Smoke Tests
-
-Install Playwright once, then run:
-
-```bash
-cd frontend
-npm install
-npx playwright install chromium
-npm run test:e2e
-```
-
-By default the E2E suite targets `http://localhost:3001`.
-
-## Verified Runtime Notes
-
-- Verified live with Docker Compose on `2026-05-24`.
-- Confirmed upload, job description creation, analysis, results retrieval, history, dashboard summary, semantic resume search, and PDF parsing.
-- The project now handles repeated embedding-cache writes safely and normalizes scores before storing JSON payloads.
-
-## Demo Data
-
-The repo includes fake resumes and synthetic job descriptions under [sample_data](D:\University work & documents & everything\University Projects\AI Resume Screening & Job Match Platform\sample_data).
-
 ## API Overview
+
+Existing APIs:
 
 - `POST /api/resume/upload`
 - `POST /api/job-description`
@@ -157,8 +161,38 @@ The repo includes fake resumes and synthetic job descriptions under [sample_data
 - `GET /api/dashboard/summary`
 - `POST /api/search/resumes`
 
+New APIs:
+
+- `GET /api/talent-intelligence/summary`
+- `GET /api/talent-intelligence/observability`
+- `GET /api/talent-intelligence/evaluation`
+- `POST /api/talent-intelligence/rank-candidates`
+
+## Verification
+
+### Backend Live Checks
+
+```bash
+docker compose exec -T backend sh -lc "LIVE_API_BASE_URL=http://localhost:8000 python -m pytest /app/tests/test_live_api.py -q"
+```
+
+### Frontend E2E Smoke Tests
+
+```bash
+cd frontend
+npm install
+node .\node_modules\@playwright\test\cli.js install chromium
+$env:PLAYWRIGHT_BROWSERS_PATH = (Join-Path (Get-Location) '.playwright-browsers')
+npm run test:e2e
+```
+
+## Demo Data
+
+The repo includes fake resumes and synthetic job descriptions under [sample_data](D:\University work & documents & everything\University Projects\AI Resume Screening & Job Match Platform\sample_data).
+
 ## Notes
 
 - No real private resumes are included.
-- Embeddings are cached in PostgreSQL to reduce repeated analysis time.
-- When hosted AI keys are not configured, the app falls back to a deterministic local embedding engine and rule-based recommendation generator so the project remains fully runnable.
+- Existing functionality was preserved while the new talent intelligence layer was added.
+- External providers are optional; local fallbacks keep the project runnable.
+- Pinecone and Redis are represented as optional integration points so the platform can be demonstrated without requiring extra hosted infrastructure.

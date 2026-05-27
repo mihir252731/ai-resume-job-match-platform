@@ -12,4 +12,9 @@ httpx==0.28.1
 numpy==2.2.1
 python-dotenv==1.0.1
 pytest==8.3.4
-
+langchain==0.3.13
+langchain-openai==0.2.14
+langchain-huggingface==0.1.2
+langchain-community==0.3.13
+pinecone-client==5.0.1
+redis==5.2.1

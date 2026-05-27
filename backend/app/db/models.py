@@ -94,3 +94,43 @@ class EmbeddingCache(Base):
     embedding: Mapped[list[float]] = mapped_column(Vector(settings.local_embedding_dimensions), nullable=False)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow, nullable=False)
 
+
+class TalentPipelineRun(Base):
+    __tablename__ = "talent_pipeline_runs"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
+    analysis_result_id: Mapped[int | None] = mapped_column(ForeignKey("analysis_results.id"), nullable=True)
+    resume_id: Mapped[int] = mapped_column(ForeignKey("resumes.id"), nullable=False)
+    job_description_id: Mapped[int] = mapped_column(ForeignKey("job_descriptions.id"), nullable=False)
+    orchestration_mode: Mapped[str] = mapped_column(String(100), nullable=False)
+    pipeline_version: Mapped[str] = mapped_column(String(50), nullable=False, default="v2")
+    parsed_resume_payload: Mapped[dict] = mapped_column(JSON, default=dict, nullable=False)
+    stage_timings: Mapped[dict] = mapped_column(JSON, default=dict, nullable=False)
+    retrieval_sources: Mapped[list[str]] = mapped_column(JSON, default=list, nullable=False)
+    observability_metrics: Mapped[dict] = mapped_column(JSON, default=dict, nullable=False)
+    agent_outputs: Mapped[dict] = mapped_column(JSON, default=dict, nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow, nullable=False)
+
+
+class CandidateRankingSnapshot(Base):
+    __tablename__ = "candidate_ranking_snapshots"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
+    job_description_id: Mapped[int] = mapped_column(ForeignKey("job_descriptions.id"), nullable=False)
+    ranking_payload: Mapped[list[dict]] = mapped_column(JSON, default=list, nullable=False)
+    ranking_summary: Mapped[str] = mapped_column(Text, default="", nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow, nullable=False)
+
+
+class SkillEvaluationMetric(Base):
+    __tablename__ = "skill_evaluation_metrics"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
+    model_name: Mapped[str] = mapped_column(String(255), nullable=False)
+    dataset_name: Mapped[str] = mapped_column(String(255), nullable=False)
+    precision_score: Mapped[float] = mapped_column(Float, nullable=False)
+    recall_score: Mapped[float] = mapped_column(Float, nullable=False)
+    f1_score: Mapped[float] = mapped_column(Float, nullable=False)
+    improvement_pct: Mapped[float] = mapped_column(Float, nullable=False)
+    notes: Mapped[str] = mapped_column(Text, default="", nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow, nullable=False)

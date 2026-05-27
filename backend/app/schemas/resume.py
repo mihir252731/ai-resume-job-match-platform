@@ -52,6 +52,7 @@ class AnalysisResponse(BaseModel):
     resume_id: int
     job_description_id: int
     created_at: datetime
+    talent_pipeline: dict | None = None
 
 
 class HistoryItem(BaseModel):
@@ -75,3 +76,20 @@ class DashboardSummary(BaseModel):
 class ResumeSearchRequest(BaseModel):
     query: str = Field(min_length=10)
     limit: int = Field(default=5, ge=1, le=10)
+
+
+class CandidateRankingRequest(BaseModel):
+    job_description_id: int
+    top_k: int = Field(default=5, ge=1, le=20)
+
+
+class EvaluationMetricResponse(BaseModel):
+    id: int
+    model_name: str
+    dataset_name: str
+    precision_score: float
+    recall_score: float
+    f1_score: float
+    improvement_pct: float
+    notes: str
+    created_at: datetime

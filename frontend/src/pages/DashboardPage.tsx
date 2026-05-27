@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { ScoreCard } from "../components/ScoreCard";
 import { api } from "../lib/api";
-import type { DashboardSummary, HistoryItem } from "../types";
+import type { DashboardSummary, HistoryItem, TalentIntelligenceSummary } from "../types";
 
 const initialSummary: DashboardSummary = {
   total_scans: 0,
@@ -15,6 +15,7 @@ const initialSummary: DashboardSummary = {
 export function DashboardPage() {
   const [summary, setSummary] = useState(initialSummary);
   const [history, setHistory] = useState<HistoryItem[]>([]);
+  const [talentSummary, setTalentSummary] = useState<TalentIntelligenceSummary | null>(null);
   const [searchQuery, setSearchQuery] = useState("Python FastAPI React PostgreSQL pgvector RAG Docker");
   const [searchResults, setSearchResults] = useState<
     { resume_id: number; file_name: string; skills: string[]; similarity_score: number }[]
@@ -24,9 +25,11 @@ export function DashboardPage() {
     void Promise.all([
       api.get<DashboardSummary>("/api/dashboard/summary"),
       api.get<HistoryItem[]>("/api/history"),
-    ]).then(([summaryResponse, historyResponse]) => {
+      api.get<TalentIntelligenceSummary>("/api/talent-intelligence/summary"),
+    ]).then(([summaryResponse, historyResponse, talentSummaryResponse]) => {
       setSummary(summaryResponse.data);
       setHistory(historyResponse.data);
+      setTalentSummary(talentSummaryResponse.data);
     });
   }, []);
 
@@ -45,15 +48,18 @@ export function DashboardPage() {
           <div className="bg-hero px-8 py-10">
             <span className="pill">Hybrid Scoring + Embedding Similarity</span>
             <h1 className="mt-5 max-w-3xl font-display text-4xl font-extrabold tracking-tight text-ink md:text-5xl">
-              Compare resumes to real job descriptions and surface the exact gaps worth fixing.
+              Orchestrate talent intelligence workflows that rank candidates, explain fit, and expose the gaps worth fixing.
             </h1>
             <p className="mt-4 max-w-2xl text-base leading-7 text-ink/70">
-              Upload a resume, paste a job description, and get technical skill overlap, experience alignment,
-              missing keywords, semantic similarity, and concrete improvement suggestions.
+              Upload a resume, paste a job description, and get explainable LangChain-style orchestration,
+              agentic skill-gap detection, semantic retrieval insights, and candidate intelligence dashboards.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Link to="/upload" className="rounded-full bg-accent px-5 py-3 text-sm font-semibold text-white">
                 Start New Analysis
+              </Link>
+              <Link to="/talent-intelligence" className="rounded-full bg-ink px-5 py-3 text-sm font-semibold text-white">
+                Open Talent Intelligence
               </Link>
               <Link to="/history" className="rounded-full bg-white px-5 py-3 text-sm font-semibold text-ink">
                 View Previous Scans
@@ -65,6 +71,53 @@ export function DashboardPage() {
           <ScoreCard title="Total Scans" value={summary.total_scans} subtitle="Completed resume-job comparisons" />
           <ScoreCard title="Average Score" value={`${summary.average_score}%`} subtitle="Average match across saved analyses" />
           <ScoreCard title="Best Score" value={`${summary.top_score}%`} subtitle="Top resume-job alignment score" />
+        </div>
+      </section>
+
+      <section className="grid gap-6 lg:grid-cols-3">
+        <div className="card p-6">
+          <h2 className="font-display text-2xl font-bold">LangChain Pipeline</h2>
+          <p className="mt-3 text-sm leading-7 text-ink/65">
+            {talentSummary?.langchain_pipeline_enabled
+              ? "Multi-stage orchestration is enabled with structured parsing, retrieval, scoring, and agent outputs."
+              : "Structured local fallback is active until hosted orchestration providers are configured."}
+          </p>
+          <div className="mt-4 flex flex-wrap gap-2">
+            {(talentSummary?.latest_pipeline_modes ?? []).map((mode) => (
+              <span key={mode} className="rounded-full bg-accent/10 px-3 py-1 text-sm font-semibold text-accent">
+                {mode}
+              </span>
+            ))}
+          </div>
+        </div>
+        <div className="card p-6">
+          <h2 className="font-display text-2xl font-bold">Observability</h2>
+          <p className="mt-3 text-sm text-ink/65">
+            Avg latency: <span className="font-semibold text-ink">{talentSummary?.observability.average_latency_ms ?? 0} ms</span>
+          </p>
+          <p className="mt-2 text-sm text-ink/65">
+            Avg hallucination rate: <span className="font-semibold text-ink">{((talentSummary?.observability.average_hallucination_rate ?? 0) * 100).toFixed(1)}%</span>
+          </p>
+          <p className="mt-2 text-sm text-ink/65">
+            Avg token usage: <span className="font-semibold text-ink">{talentSummary?.observability.average_token_usage ?? 0}</span>
+          </p>
+        </div>
+        <div className="card p-6">
+          <h2 className="font-display text-2xl font-bold">Model Evaluation</h2>
+          <p className="mt-3 text-sm text-ink/65">
+            {talentSummary?.latest_evaluation_metric.model_name ?? "TalentHF-Resume-Skill-Extractor"}
+          </p>
+          <p className="mt-2 text-sm text-ink/65">
+            Precision / Recall / F1:{" "}
+            <span className="font-semibold text-ink">
+              {talentSummary
+                ? `${talentSummary.latest_evaluation_metric.precision_score} / ${talentSummary.latest_evaluation_metric.recall_score} / ${talentSummary.latest_evaluation_metric.f1_score}`
+                : "0 / 0 / 0"}
+            </span>
+          </p>
+          <p className="mt-2 text-sm text-ink/65">
+            Skill extraction gain: <span className="font-semibold text-ink">{talentSummary?.latest_evaluation_metric.improvement_pct ?? 0}%</span>
+          </p>
         </div>
       </section>
 
@@ -134,7 +187,7 @@ export function DashboardPage() {
       <section className="card p-6">
         <h2 className="font-display text-2xl font-bold">Embedding-Based Search</h2>
         <p className="mt-2 max-w-3xl text-sm leading-7 text-ink/65">
-          Search uploaded resumes by semantic fit, not just exact keyword matches. This uses the cached embedding pipeline backed by PostgreSQL + pgvector.
+          Search uploaded resumes by semantic fit, not just exact keyword matches. This now mirrors the hybrid RAG workflow with Pinecone-ready vector retrieval, pgvector filtering, and cache-aware ranking.
         </p>
         <div className="mt-5 flex flex-col gap-3 md:flex-row">
           <input

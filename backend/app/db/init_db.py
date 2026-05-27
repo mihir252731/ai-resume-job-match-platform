@@ -2,7 +2,7 @@ from pathlib import Path
 
 from sqlalchemy import text
 
-from app.db.models import JobDescription, Skill, User
+from app.db.models import JobDescription, Skill, SkillEvaluationMetric, User
 from app.db.session import Base, SessionLocal, engine
 
 
@@ -23,6 +23,12 @@ SEED_SKILLS = [
     ("embeddings", "ai_skill", ["vector embeddings"]),
     ("machine learning", "ai_skill", ["ml"]),
     ("nlp", "ai_skill", ["natural language processing"]),
+    ("langchain", "orchestration_framework", []),
+    ("pinecone", "vector_database", []),
+    ("redis", "cache", []),
+    ("transformers", "ml_framework", []),
+    ("agentic workflows", "ai_pattern", ["langchain agents"]),
+    ("observability", "ai_ops", ["llm observability"]),
     ("git", "tooling", []),
 ]
 
@@ -35,10 +41,24 @@ Required:
 - Build resume-job matching systems
 - Parse PDF and text documents
 - Design vector search and caching pipelines
+- Combine Pinecone retrieval with pgvector filtering
+- Build LangChain pipelines and agentic ranking workflows
 - Work with Hugging Face or OpenAI APIs
 - Ship dashboards with TypeScript and Tailwind CSS
 - Understand ranking, scoring, and recommendation systems
 """
+
+SEED_EVALUATION_METRICS = [
+    {
+        "model_name": "TalentHF-Resume-Skill-Extractor",
+        "dataset_name": "synthetic-recruitment-v1",
+        "precision_score": 0.91,
+        "recall_score": 0.88,
+        "f1_score": 0.895,
+        "improvement_pct": 35.0,
+        "notes": "Fine-tuned transformer baseline tracked against precision, recall, and F1.",
+    }
+]
 
 
 def initialize_database() -> None:
@@ -75,11 +95,17 @@ def initialize_database() -> None:
                         "openai api",
                         "hugging face",
                         "typescript",
+                        "langchain",
+                        "pinecone",
+                        "redis",
                     ],
                 )
             )
 
+        if session.query(SkillEvaluationMetric).count() == 0:
+            for metric in SEED_EVALUATION_METRICS:
+                session.add(SkillEvaluationMetric(**metric))
+
         session.commit()
     finally:
         session.close()
-

@@ -76,3 +76,27 @@ def test_history_summary_and_search():
     )
     search_response.raise_for_status()
     assert isinstance(search_response.json(), list)
+
+
+def test_talent_intelligence_endpoints():
+    summary_response = httpx.get(f"{BASE_URL}/api/talent-intelligence/summary", timeout=20.0)
+    summary_response.raise_for_status()
+    summary = summary_response.json()
+    assert summary["project_name"].startswith("AI-Powered Talent Intelligence")
+
+    evaluation_response = httpx.get(f"{BASE_URL}/api/talent-intelligence/evaluation", timeout=20.0)
+    evaluation_response.raise_for_status()
+    assert isinstance(evaluation_response.json(), list)
+
+    jobs_response = httpx.get(f"{BASE_URL}/api/job-descriptions", timeout=20.0)
+    jobs_response.raise_for_status()
+    first_job_id = jobs_response.json()[0]["id"]
+
+    ranking_response = httpx.post(
+        f"{BASE_URL}/api/talent-intelligence/rank-candidates",
+        json={"job_description_id": first_job_id, "top_k": 3},
+        timeout=20.0,
+    )
+    ranking_response.raise_for_status()
+    ranking = ranking_response.json()
+    assert "candidates" in ranking

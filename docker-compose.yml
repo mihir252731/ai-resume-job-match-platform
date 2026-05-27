@@ -30,6 +30,11 @@ services:
       OPENAI_CHAT_MODEL: ${OPENAI_CHAT_MODEL:-gpt-4o-mini}
       HUGGINGFACE_API_KEY: ${HUGGINGFACE_API_KEY:-}
       HUGGINGFACE_EMBEDDING_MODEL: ${HUGGINGFACE_EMBEDDING_MODEL:-sentence-transformers/all-MiniLM-L6-v2}
+      HUGGINGFACE_SKILL_MODEL: ${HUGGINGFACE_SKILL_MODEL:-distilbert/distilbert-base-uncased}
+      PINECONE_API_KEY: ${PINECONE_API_KEY:-}
+      PINECONE_INDEX_NAME: ${PINECONE_INDEX_NAME:-talent-intelligence-resumes}
+      REDIS_URL: ${REDIS_URL:-}
+      LANGCHAIN_ENABLED: ${LANGCHAIN_ENABLED:-true}
     depends_on:
       postgres:
         condition: service_healthy

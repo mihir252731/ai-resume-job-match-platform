@@ -1,4 +1,14 @@
-from app.db.models import AnalysisResult, EmbeddingCache, JobDescription, Resume, Skill, User
+from app.db.models import (
+    AnalysisResult,
+    CandidateRankingSnapshot,
+    EmbeddingCache,
+    JobDescription,
+    Resume,
+    Skill,
+    SkillEvaluationMetric,
+    TalentPipelineRun,
+    User,
+)
 
 __all__ = [
     "User",
@@ -7,5 +17,7 @@ __all__ = [
     "AnalysisResult",
     "Skill",
     "EmbeddingCache",
+    "TalentPipelineRun",
+    "CandidateRankingSnapshot",
+    "SkillEvaluationMetric",
 ]
-

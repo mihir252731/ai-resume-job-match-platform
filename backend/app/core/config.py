@@ -8,7 +8,7 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
-    app_name: str = "AI Resume Screening & Job Match Platform"
+    app_name: str = "AI-Powered Talent Intelligence & Resume Screening Platform"
     database_url: str = "postgresql+psycopg://postgres:postgres@localhost:5432/resume_match"
     upload_dir: Path = Path("uploads")
     cors_origins: list[str] = Field(
@@ -25,9 +25,15 @@ class Settings(BaseSettings):
     openai_chat_model: str = "gpt-4o-mini"
     huggingface_api_key: str | None = None
     huggingface_embedding_model: str = "sentence-transformers/all-MiniLM-L6-v2"
+    huggingface_skill_model: str = "distilbert/distilbert-base-uncased"
     embedding_provider: str = "local"
     llm_provider: str = "local"
     local_embedding_dimensions: int = 96
+    pinecone_api_key: str | None = None
+    pinecone_index_name: str = "talent-intelligence-resumes"
+    redis_url: str | None = None
+    langchain_enabled: bool = True
+    observability_target_latency_ms: float = 2500.0
 
 
 @lru_cache
@@ -36,4 +42,3 @@ def get_settings() -> Settings:
 
 
 settings = get_settings()
-

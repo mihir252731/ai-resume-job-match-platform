@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 
 test("dashboard renders core product messaging", async ({ page }) => {
   await page.goto("/");
-  await expect(page.getByText("AI Resume Screening & Job Match Platform")).toBeVisible();
+  await expect(page.getByText("AI-Powered Talent Intelligence & Resume Screening Platform")).toBeVisible();
   await expect(page.getByText("Hybrid Scoring + Embedding Similarity")).toBeVisible();
   await expect(page.getByRole("link", { name: "Start New Analysis" })).toBeVisible();
 });
@@ -16,6 +16,9 @@ test("navigation reaches the main workflow pages", async ({ page }) => {
 
   await page.getByRole("link", { name: "Job Description" }).click();
   await expect(page.getByRole("heading", { name: "Paste Job Description" })).toBeVisible();
+
+  await page.getByRole("link", { name: "Talent Intelligence" }).click();
+  await expect(page.getByText("Talent Intelligence Layer")).toBeVisible();
 
   await page.getByRole("link", { name: "Previous Scans" }).click();
   await expect(page.getByRole("heading", { name: "Previous Scans" })).toBeVisible();

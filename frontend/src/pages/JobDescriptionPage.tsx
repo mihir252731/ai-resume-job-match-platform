@@ -3,7 +3,7 @@ import { api } from "../lib/api";
 
 const starterDescription = `Senior AI Platform Engineer
 
-We are looking for a Python and FastAPI engineer to build resume-job matching workflows with PostgreSQL, pgvector, embeddings, RAG, Docker, React, and TypeScript experience.`;
+We are looking for a Python and FastAPI engineer to build talent intelligence workflows with PostgreSQL, pgvector, Pinecone, Redis, LangChain, embeddings, RAG, Docker, React, and TypeScript experience.`;
 
 export function JobDescriptionPage() {
   const [title, setTitle] = useState("Senior AI Platform Engineer");
@@ -22,7 +22,7 @@ export function JobDescriptionPage() {
       <p className="pill">Job Description Input</p>
       <h1 className="mt-4 font-display text-3xl font-extrabold">Paste Job Description</h1>
       <p className="mt-3 max-w-3xl text-ink/65">
-        Create reusable job descriptions for repeated screening. These entries feed the keyword extraction, skill matching, and embedding pipeline.
+        Create reusable job descriptions for repeated screening and candidate ranking. These entries feed the structured parsing, hybrid RAG retrieval, skill matching, agentic ranking, and observability pipeline.
       </p>
 
       <form onSubmit={handleSubmit} className="mt-8 space-y-5">
@@ -66,4 +66,3 @@ export function JobDescriptionPage() {
     </section>
   );
 }
-
